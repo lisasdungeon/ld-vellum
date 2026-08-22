@@ -1,0 +1,32 @@
+{
+  "id": "ld-vellum",
+  "title": "Lisa's Dungeon Vellum",
+  "description": "A system-agnostic character sheet for Foundry VTT with a Shadowdark/Cairn aesthetic. Features parchment styling, shield AC display, per-player blessing token counts, container sub-inventories, Notepad and Image items, token glow, and a GM Hub for per-actor customization.",
+  "version": "2.0.0",
+  "authors": [
+    {
+      "name": "Lisa's Dungeon",
+      "url": "https://github.com/lisasdungeon",
+      "email": "Lisasdungeon@gmail.com",
+      "discord": "MystryssLysa"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "esmodules": ["main.js"],
+  "styles": ["styles/vellum.css"],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "url": "https://github.com/lisasdungeon/ld-vellum",
+  "manifest": "https://github.com/lisasdungeon/ld-vellum/releases/latest/download/module.json",
+  "download": "https://github.com/lisasdungeon/ld-vellum/releases/latest/download/ld-vellum.zip",
+  "license": "LICENSE",
+  "readme": "README.md"
+}

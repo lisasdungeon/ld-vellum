@@ -1,0 +1,55 @@
+{
+  "LD_VELLUM.SheetLabel":         "Lisa's Dungeon Vellum",
+  "LD_VELLUM.ItemSheetLabel":     "Lisa's Dungeon Vellum Item",
+
+  "LD_VELLUM.Name":               "Name",
+  "LD_VELLUM.Class":              "Class",
+  "LD_VELLUM.Level":              "Level",
+  "LD_VELLUM.Description":        "Description",
+  "LD_VELLUM.HP":                 "HP",
+  "LD_VELLUM.AC":                 "Armor Class",
+  "LD_VELLUM.GP":                 "GP",
+  "LD_VELLUM.Charm":              "Charm",
+
+  "LD_VELLUM.STR":                "STR",
+  "LD_VELLUM.DEX":                "DEX",
+  "LD_VELLUM.CON":                "CON",
+  "LD_VELLUM.INT":                "INT",
+  "LD_VELLUM.WIS":                "WIS",
+  "LD_VELLUM.CHA":                "CHA",
+
+  "LD_VELLUM.Abilities":          "Attacks, Abilities, Skills, Spells",
+  "LD_VELLUM.AbilityName":        "Name",
+  "LD_VELLUM.AbilityDesc":        "Description",
+  "LD_VELLUM.AbilityExtra":       "Extra",
+  "LD_VELLUM.AddAbility":         "+ Add Row",
+
+  "LD_VELLUM.Traits":             "Traits / Talent",
+  "LD_VELLUM.Flaws":              "Flaws",
+  "LD_VELLUM.Phobia":             "Phobia",
+  "LD_VELLUM.Effects":            "Effects",
+
+  "LD_VELLUM.Inventory":          "Inventory",
+  "LD_VELLUM.Portrait":           "Portrait",
+  "LD_VELLUM.AnimalDeity":        "Animal Deity Portrait",
+  "LD_VELLUM.Blessings":          "Blessings",
+  "LD_VELLUM.BlessingTitle":      "Blessing token — click to spend or restore",
+
+  "LD_VELLUM.SizeSmall":          "Small",
+  "LD_VELLUM.SizeMedium":         "Medium",
+  "LD_VELLUM.SizeLarge":          "Large",
+
+  "LD_VELLUM.ItemType":           "Item Type",
+  "LD_VELLUM.ItemTypeStandard":   "Standard",
+  "LD_VELLUM.ItemTypeContainer":  "Container",
+  "LD_VELLUM.ItemTypeNotepad":    "Notepad",
+  "LD_VELLUM.ItemTypeImage":      "Image",
+  "LD_VELLUM.Capacity":           "Capacity",
+  "LD_VELLUM.Notes":              "Notes",
+  "LD_VELLUM.ContainerContents":  "Contents",
+
+  "LD_VELLUM.NotepadTitle":       "Notepad",
+  "LD_VELLUM.ImageTitle":         "Image",
+  "LD_VELLUM.ContainerTitle":     "Container",
+  "LD_VELLUM.AddSlot":            "+ Add Slot"
+}

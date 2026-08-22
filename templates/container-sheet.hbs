@@ -1,0 +1,59 @@
+{{!-- Lisa's Dungeon Vellum — container-sheet.hbs --}}
+{{!-- © 2026 Lisa's Dungeon. All rights reserved. See LICENSE. --}}
+<div class="vellum-container-sheet">
+
+  <div class="vellum-container-info">
+    <strong>{{item.name}}</strong>
+    &nbsp;·&nbsp;
+    <span class="vellum-container-used">{{used}}</span>
+    /
+    <input class="vellum-input vellum-input--xs container-capacity-input"
+           type="number" min="1" max="30" value="{{capacity}}"
+           title="Container capacity (slots)" />
+    slots
+    {{#if overCapacity}}
+    <span class="vellum-container-overflow">over capacity</span>
+    {{/if}}
+  </div>
+
+  <div class="vellum-container-list">
+    {{#each slots}}
+    <div class="vellum-container-slot{{#if hasItem}} vellum-container-slot--filled{{else}} vellum-container-slot--empty{{/if}}"
+         data-index="{{index}}">
+      <span class="vellum-container-slot-num">{{add index 1}}.</span>
+      {{#if hasItem}}
+      <div class="vellum-container-item vellum-inv-row" data-item-id="{{itemId}}" draggable="true">
+        <div class="vellum-inv-main">
+          {{#if itemImg}}<img class="vellum-inv-img vellum-container-item-img" src="{{itemImg}}" alt="" />{{/if}}
+          <div class="vellum-inv-info">
+            <span class="vellum-item-name vellum-container-item-name">{{itemName}}</span>
+            {{#if showSlotCost}}
+            <span class="vellum-inv-tags"><span class="vellum-inv-tag">{{slotCost}} slots</span></span>
+            {{/if}}
+          </div>
+        </div>
+        <div class="vellum-inv-actions">
+          <button type="button" class="vellum-inv-btn vellum-container-remove" title="Move to player inventory">×</button>
+        </div>
+      </div>
+      {{else}}
+        {{#if label}}
+        <div class="vellum-container-legacy">{{label}}</div>
+        {{else}}
+        <div class="vellum-container-empty">Drop item here</div>
+        {{/if}}
+      {{/if}}
+    </div>
+    {{/each}}
+  </div>
+
+  <div class="vellum-container-footer">
+    <button type="button" class="vellum-btn--ghost container-remove-slot" title="Reduce capacity by 1">
+      − Slot
+    </button>
+    <button type="button" class="vellum-btn--ghost container-add-slot" title="Increase capacity by 1">
+      + Slot
+    </button>
+  </div>
+
+</div>

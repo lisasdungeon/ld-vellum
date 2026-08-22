@@ -1,0 +1,21 @@
+{{!-- Lisa's Dungeon Vellum — image-window.hbs --}}
+{{!-- © 2026 Lisa's Dungeon. All rights reserved. See LICENSE. --}}
+<div class="vellum-image-sheet">
+
+  {{#if canEdit}}
+  <div class="vellum-image-header">
+    <button type="button" class="vellum-image-change">
+      {{#if hasImage}}Change image{{else}}Choose image{{/if}}
+    </button>
+  </div>
+  {{/if}}
+
+  <div class="vellum-image-frame{{#unless hasImage}}{{#if canEdit}} vellum-image-frame--editable{{/if}}{{/unless}}">
+    {{#if hasImage}}
+    <img src="{{imageSrc}}" alt="{{item.name}}" />
+    {{else}}
+    <div class="vellum-image-empty">{{#if canEdit}}Click to choose an image{{else}}No image set{{/if}}</div>
+    {{/if}}
+  </div>
+
+</div>
