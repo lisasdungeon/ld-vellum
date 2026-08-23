@@ -55,7 +55,7 @@ export function registerSettings() {
 
   // Client settings dialog (Module Settings → Configure)
   game.settings.registerMenu(MODULE_ID, 'clientSettings', {
-    name:       'Lisa's Dungeon Vellum Client Settings',
+    name:       "Lisa's Dungeon Vellum Client Settings",
     label:      'Open Settings',
     hint:       'Portrait glow and default blessing token appearance.',
     icon:       'fas fa-feather-alt',
@@ -101,7 +101,7 @@ export class VellumSettingsApp extends HandlebarsApplicationMixin(ApplicationV2)
     id:       'ld-vellum-settings',
     classes:  ['ld-vellum', 'vellum-settings-window'],
     position: { width: 380, height: 'auto' },
-    window:   { resizable: false, title: 'Lisa's Dungeon Vellum — Settings' }
+    window:   { resizable: false, title: "Lisa's Dungeon Vellum — Settings" }
   };
 
   static PARTS = {
@@ -165,7 +165,7 @@ export class VellumSettingsApp extends HandlebarsApplicationMixin(ApplicationV2)
       await game.settings.set(MODULE_ID, 'blessingColor', blessingInput.value);
       await game.settings.set(MODULE_ID, 'blessingCount', parseInt(blessingCount.value, 10));
       applyGlowVars();
-      ui.notifications.info('Lisa's Dungeon Vellum: Settings saved.');
+      ui.notifications.info("Lisa's Dungeon Vellum: Settings saved.");
       this.close();
     });
 

@@ -2,7 +2,7 @@
   "id": "ld-vellum",
   "title": "Lisa's Dungeon Vellum",
   "description": "A system-agnostic character sheet for Foundry VTT with a Shadowdark/Cairn aesthetic. Features parchment styling, shield AC display, per-player blessing token counts, container sub-inventories, Notepad and Image items, token glow, and a GM Hub for per-actor customization.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "authors": [
     {
       "name": "Lisa's Dungeon",

@@ -28,7 +28,7 @@ export class VellumGMHub extends HandlebarsApplicationMixin(ApplicationV2) {
     id:       'ld-vellum-gm-hub',
     classes:  ['ld-vellum', 'vellum-settings-window', 'vellum-gm-hub'],
     position: { width: 460, height: 'auto' },
-    window:   { resizable: true, title: 'Lisa's Dungeon Vellum — GM Hub' }
+    window:   { resizable: true, title: "Lisa's Dungeon Vellum — GM Hub" }
   };
 
   static PARTS = {

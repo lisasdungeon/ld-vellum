@@ -5,6 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.0.1] - 2026-08-22
+
+### Fixed
+- Unescaped apostrophes in `'Lisa's Dungeon Vellum ...'` string literals were breaking JS parsing (`Uncaught SyntaxError: Unexpected identifier 's'`), preventing the module from loading. Affected the client settings menu label, the Settings and GM Hub window titles, and the settings-saved notification.
+
+---
+
 ## [2.0.0] - 2026-08-22
 
 ### Changed
