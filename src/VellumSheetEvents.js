@@ -6,7 +6,8 @@
 
 import {
   setVellumData, getVellumData, MODULE_ID, WEIGHTLESS_CATEGORIES,
-  resolveItemCategory, defaultContainerCapacity
+  resolveItemCategory, defaultContainerCapacity,
+  isItemEquipped, exclusiveEquipGroup
 } from './VellumDataModel.js';
 import { UIManager } from './UIManager.js';
 import { VellumSheetDrag } from './VellumSheetDrag.js';
@@ -50,8 +51,8 @@ export class VellumSheetEvents {
       node.addEventListener('click', e => VellumSheetEvents._onItemAdd(e, actor))
     );
 
-    // Inventory — left-click item name opens sheet (standard items).
-    // Containers / notepads / images open on double-click (Cairn-style).
+    // Inventory — left-click item name opens the native (Shadowdark) item sheet.
+    // Containers / notepads / images open their Vellum window instead.
     qa('.vellum-item-name').forEach(node => {
       node.addEventListener('click', e => VellumSheetEvents._onItemClick(e, actor));
       node.addEventListener('dblclick', e => VellumSheetEvents._onItemDblClick(e, actor));
@@ -109,10 +110,6 @@ export class VellumSheetEvents {
     qa('.vellum-trait-list').forEach(list =>
       VellumSheetDrag.bindTraitDrag(list, actor)
     );
-
-    // Charm slot — edit button
-    q('.vellum-charm-row .vellum-item-edit')
-      ?.addEventListener('click', e => VellumSheetEvents._onItemEditClick(e, actor));
 
     // Charm slot — remove
     q('.vellum-charm-unequip')
@@ -208,11 +205,9 @@ export class VellumSheetEvents {
     const item = actor.items.get(itemId);
     if (!item) return;
 
-    // Containers / notepads / images open on double-click only (Cairn-style).
-    if (UIManager.isWindowedType(item)) return;
-
-    const { VellumItemSheet } = await import('./VellumItemSheet.js');
-    new VellumItemSheet(item).render({ force: true });
+    // Same as the old pencil: windows for container/notepad/image, else native sheet.
+    if (await UIManager.openForItem(item, actor)) return;
+    return item.sheet.render(true);
   }
 
   static async _onItemDblClick(event, actor) {
@@ -303,12 +298,29 @@ export class VellumSheetEvents {
     if (!itemId) return;
     const item    = actor.items.get(itemId);
     if (!item) return;
-    const current = item.getFlag(MODULE_ID, 'equipped') ?? false;
+    const current = isItemEquipped(item);
     const next    = !current;
-    const sysUpdate = {};
-    if (item.system?.equipped !== undefined) sysUpdate['system.equipped'] = next;
-    await item.setFlag(MODULE_ID, 'equipped', next);
-    if (Object.keys(sysUpdate).length) await item.update(sysUpdate);
+    const updates = [];
+
+    if (next) {
+      const group = exclusiveEquipGroup(item);
+      if (group) {
+        for (const other of actor.items) {
+          if (other.id === item.id) continue;
+          if (exclusiveEquipGroup(other) !== group) continue;
+          if (!isItemEquipped(other)) continue;
+          const update = { _id: other.id, [`flags.${MODULE_ID}.equipped`]: false };
+          if (other.system?.equipped !== undefined) update['system.equipped'] = false;
+          updates.push(update);
+        }
+      }
+    }
+
+    const selfUpdate = { _id: item.id, [`flags.${MODULE_ID}.equipped`]: next };
+    if (item.system?.equipped !== undefined) selfUpdate['system.equipped'] = next;
+    updates.push(selfUpdate);
+
+    await actor.updateEmbeddedDocuments('Item', updates);
   }
 
   static async _onItemRoll(event, actor) {

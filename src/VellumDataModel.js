@@ -165,6 +165,46 @@ export function resolveItemCategory(item) {
 }
 
 /**
+ * Whether the item is currently equipped (Vellum flag or system field).
+ * @param {Item} item
+ * @returns {boolean}
+ */
+export function isItemEquipped(item) {
+  if (!item) return false;
+  if (item.getFlag?.(MODULE_ID, 'equipped')) return true;
+  return item.system?.equipped === true;
+}
+
+/**
+ * Exclusive equip slot for this item, or null if it is not slot-limited.
+ * Weapons, armor, and shields each allow only one equipped item.
+ * @param {Item} item
+ * @param {string} [category]
+ * @returns {'weapon'|'armor'|'shield'|null}
+ */
+export function exclusiveEquipGroup(item, category) {
+  const cat = category ?? resolveItemCategory(item);
+  if (cat === 'weapon' || item?.system?.isWeapon) return 'weapon';
+  if (cat === 'armor') return 'armor';
+  if (cat === 'shield') return 'shield';
+  const t = String(item?.type ?? '').toLowerCase();
+  if (t === 'weapon') return 'weapon';
+  if (t === 'armor') return 'armor';
+  if (t === 'shield') return 'shield';
+  return null;
+}
+
+/**
+ * Whether the inventory row should show an Equip control.
+ * @param {Item} item
+ * @param {string} [category]
+ * @returns {boolean}
+ */
+export function canEquipItem(item, category) {
+  return exclusiveEquipGroup(item, category) != null;
+}
+
+/**
  * Whether the item should show a roll / attack control on the sheet.
  * @param {Item} item
  * @param {string} [category]  Pre-resolved category (optional)

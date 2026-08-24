@@ -5,6 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.0.2] - 2026-08-24
+
+### Fixed
+- Dragging an item from a container into character inventory now **moves** it instead of leaving a copy in the bag.
+
+### Changed
+- Clicking an item or spell name opens the game system's native edit sheet (the same Details / Description window as the old pencil). Containers, notepads, and images still open their Vellum windows. Pencil icons are removed; right-click still has **Edit** and **Vellum Settings**.
+- Only **one weapon**, **one armor**, and **one shield** can be equipped at a time. Equipping another item of the same kind unequips the previous one. Equip controls only appear on weapons, armor, and shields.
+- **Attacks & Abilities** lists equipped weapons plus spells and abilities. Unequipping a weapon removes it from that list (it stays in Inventory).
+
+---
+
 ## [2.0.1] - 2026-08-22
 
 ### Fixed

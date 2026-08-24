@@ -7,7 +7,8 @@
 import {
   getVellumData, setVellumData, buildStats, MODULE_ID, WEIGHTLESS_CATEGORIES,
   CONTAINER_ID_FLAG, itemSlotCost, weaponStatTag, armorStatTag, spellStatTag,
-  resolveItemCategory, isItemRollable, resolveItemType, getContainerCapacity
+  resolveItemCategory, isItemRollable, resolveItemType, getContainerCapacity,
+  isItemEquipped, canEquipItem
 } from './VellumDataModel.js';
 import { VellumSheetEvents } from './VellumSheetEvents.js';
 import { toggleTokenGlow } from './VellumTokenGlow.js';
@@ -70,6 +71,20 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       .reduce((sum, item) => sum + itemSlotCost(item), 0);
   }
 
+  static _contentEntryId(entry) {
+    if (entry == null) return '';
+    if (typeof entry === 'string') return entry.trim();
+    return String(entry.itemId ?? entry.id ?? entry.itemUuid ?? entry.uuid ?? '').trim();
+  }
+
+  static _entryMatchesItem(entryId, item) {
+    if (!entryId || !item) return false;
+    const id = String(item.id);
+    const uuid = String(item.uuid ?? '');
+    if (entryId === id || (uuid && entryId === uuid)) return true;
+    return uuid.endsWith(`.${entryId}`) || entryId.endsWith(`.${id}`);
+  }
+
   async _removeItemFromContainer(item) {
     const containerId = item.getFlag(MODULE_ID, CONTAINER_ID_FLAG);
     if (!containerId) return;
@@ -77,10 +92,9 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const container = this.actor.items.get(containerId);
     if (container) {
       const contents = (container.getFlag(MODULE_ID, 'contents') ?? []).filter(entry => {
-        if (typeof entry === 'string') return true;
-        if (!entry || typeof entry !== 'object') return true;
-        const entryId = String(entry.itemId ?? entry.id ?? entry.itemUuid ?? entry.uuid ?? '');
-        return entryId !== String(item.id) && entryId !== String(item.uuid);
+        const entryId = VellumActorSheet._contentEntryId(entry);
+        if (!entryId) return true;
+        return !VellumActorSheet._entryMatchesItem(entryId, item);
       });
       const used = this.actor.items.contents
         .filter(contained =>
@@ -94,7 +108,9 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       });
     }
 
-    await item.unsetFlag(MODULE_ID, CONTAINER_ID_FLAG);
+    if (item.getFlag(MODULE_ID, CONTAINER_ID_FLAG)) {
+      await item.unsetFlag(MODULE_ID, CONTAINER_ID_FLAG);
+    }
   }
 
   // ─── Context ──────────────────────────────────────────────────────────────
@@ -199,7 +215,8 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const type     = resolveItemType(it);
       const damage   = it.getFlag(MODULE_ID, 'damage')   ?? '';
       const weight   = it.getFlag(MODULE_ID, 'weight')   ?? '';
-      const equipped = it.getFlag(MODULE_ID, 'equipped') ?? false;
+      const equipped = isItemEquipped(it);
+      const canEquip = canEquipItem(it, category);
       const capacity = type === 'container' ? getContainerCapacity(it) : null;
       const used     = type === 'container' ? this._containerUsed(it) : null;
       const cost     = itemSlotCost(it);
@@ -226,10 +243,10 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (cost > 1) tags.push(`${cost} slots`);
       if (type === 'container') tags.push(`${used ?? 0}/${capacity}`);
 
-      const openHint = type === 'container' ? 'Double-click to open container'
-        : type === 'notepad' ? 'Double-click to open notepad'
-        : type === 'image' ? 'Double-click to view image'
-        : 'Click to open';
+      const openHint = type === 'container' ? 'Click to open container'
+        : type === 'notepad' ? 'Click to open notepad'
+        : type === 'image' ? 'Click to view image'
+        : 'Click to edit';
 
       slots.push({
         slot,
@@ -243,6 +260,7 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         isWeapon,
         isWeightless,
         isRollable,
+        canEquip,
         equipped,
         damage,
         weight,
@@ -258,8 +276,11 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** Split inventory into Attacks & Abilities vs numbered pack slots. */
   _splitInventory(inventory, invMax) {
-    const ATTACK_CATS = new Set(['weapon', 'spell', 'ability']);
-    const attacksItems = inventory.filter(i => ATTACK_CATS.has(i.category) || i.isWeapon);
+    const attacksItems = inventory.filter(i => {
+      if (i.category === 'spell' || i.category === 'ability' || i.isWeightless) return true;
+      if (i.isWeapon || i.category === 'weapon') return !!i.equipped;
+      return false;
+    });
     const packItems = inventory.filter(i => !i.isWeightless);
     return { attacksItems, inventorySlots: this._buildNumberedSlots(packItems, invMax) };
   }
@@ -372,8 +393,68 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   // ─── Drop handling ────────────────────────────────────────────────────────
 
+  _getDropData(event) {
+    try {
+      const TE = foundry.applications.ux?.TextEditor?.implementation;
+      if (typeof TE?.getDragEventData === 'function') return TE.getDragEventData(event);
+    } catch { /* fall through */ }
+    const text = event.dataTransfer?.getData('text/plain')
+      || event.dataTransfer?.getData('application/json')
+      || '';
+    if (!text) return null;
+    try { return JSON.parse(text); } catch { return null; }
+  }
+
+  /**
+   * If this actor already owns the dropped item, return the live embedded
+   * document. Foundry's fromDropData often returns an unparented clone with
+   * the same id — treating that as a new item is what duplicated container
+   * contents into the pack.
+   */
+  _resolveOwnedItem(item) {
+    if (!item) return null;
+    if (item.parent === this.actor) return this.actor.items.get(item.id) ?? item;
+    if (item.id && this.actor.items.has(item.id)) return this.actor.items.get(item.id);
+    const uuid = item.uuid;
+    if (uuid) {
+      const found = this.actor.items.find(i => i.uuid === uuid);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  async _onDrop(event) {
+    const data = this._getDropData(event);
+    if (data?.type !== 'Item') return super._onDrop?.(event);
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation?.();
+
+    let item = null;
+    if (data.id) item = this.actor.items.get(data.id) ?? null;
+    if (!item && data.uuid) {
+      try { item = await fromUuid(data.uuid); } catch { item = null; }
+    }
+    if (!item) {
+      try { item = await Item.implementation.fromDropData(data); } catch { item = null; }
+    }
+    if (!item) return null;
+
+    // Skip the drop hook for items already on this actor so other handlers
+    // cannot create a second copy while we are only moving them.
+    if (!this._resolveOwnedItem(item)) {
+      const allowed = Hooks.call('dropActorSheetData', this.actor, this, data);
+      if (allowed === false) return null;
+    }
+    return this._onDropItem(event, item);
+  }
+
   async _onDropItem(event, item) {
     if (!this.actor.isOwner) return null;
+
+    const owned = this._resolveOwnedItem(item);
+    const working = owned ?? item;
 
     // Check drop target — trait list, charm slot, or numbered inventory slot
     const traitList  = event.target?.closest?.('.vellum-trait-list[data-category]');
@@ -382,12 +463,12 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const dropCategory = charmSlot ? 'charm' : (traitList?.dataset?.category ?? null);
     const targetSlotNum = packSlot ? Number(packSlot.dataset.slotNum) : null;
     const RECLASSIFY_CATEGORIES = new Set(['talent', 'trait', 'knowledge', 'phobia', 'charm']);
-    const currentCategory = resolveItemCategory(item);
-    const currentContainerId = item.getFlag(MODULE_ID, CONTAINER_ID_FLAG) ?? null;
+    const currentCategory = resolveItemCategory(working);
+    const currentContainerId = working.getFlag?.(MODULE_ID, CONTAINER_ID_FLAG) ?? null;
     const isWeightlessItem = WEIGHTLESS_CATEGORIES.has(currentCategory)
-      || !!(item.system?.isSpell)
-      || !!(item.system?.isAbility);
-    const isOnThisActor = this.actor.uuid === item.parent?.uuid;
+      || !!(working.system?.isSpell)
+      || !!(working.system?.isAbility);
+    const isOnThisActor = !!owned;
     const currentCountsTowardInventory =
       isOnThisActor &&
       !currentContainerId &&
@@ -399,7 +480,7 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       !VellumActorSheet.TRAIT_CATEGORIES.has(nextCategory);
     const inventoryMax = Math.max(10, getVellumData(this.actor).str?.score ?? 10);
     const inventoryUsed = this._inventoryUsed();
-    const cost = itemSlotCost(item);
+    const cost = itemSlotCost(working);
     const nextInventoryUsed = inventoryUsed
       - (currentCountsTowardInventory ? cost : 0)
       + (nextCountsTowardInventory ? cost : 0);
@@ -409,36 +490,33 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       return null;
     }
 
-    if (this.actor.uuid === item.parent?.uuid) {
-      // Item already on this actor — reclassify if dropped onto a recognised section
+    if (owned) {
+      // Already on this actor — move / reclassify, never create a second copy
       if (dropCategory && RECLASSIFY_CATEGORIES.has(dropCategory)) {
-        if (currentContainerId) await this._removeItemFromContainer(item);
-        // Charm slot: move any existing charm item back to gear first
+        if (currentContainerId) await this._removeItemFromContainer(owned);
         if (dropCategory === 'charm') {
           const existing = this.actor.items.contents.find(
-            i => i.getFlag(MODULE_ID, 'category') === 'charm' && i.id !== item.id
+            i => i.getFlag(MODULE_ID, 'category') === 'charm' && i.id !== owned.id
           );
           if (existing) await existing.setFlag(MODULE_ID, 'category', 'gear');
         }
-        const existing = this.actor.items.get(item.id);
-        if (existing) return existing.setFlag(MODULE_ID, 'category', dropCategory);
+        return owned.setFlag(MODULE_ID, 'category', dropCategory);
       }
 
       if (currentContainerId && !dropCategory) {
-        await this._removeItemFromContainer(item);
+        await this._removeItemFromContainer(owned);
         if (Number.isFinite(targetSlotNum) && targetSlotNum >= 1) {
-          await item.setFlag(MODULE_ID, 'slot', targetSlotNum);
+          await owned.setFlag(MODULE_ID, 'slot', targetSlotNum);
         }
-        return item;
+        return owned;
       }
 
-      // Drop onto a numbered pack slot → assign that slot index
       if (Number.isFinite(targetSlotNum) && targetSlotNum >= 1) {
-        await item.setFlag(MODULE_ID, 'slot', targetSlotNum);
-        return item;
+        await owned.setFlag(MODULE_ID, 'slot', targetSlotNum);
+        return owned;
       }
 
-      return null;
+      return owned;
     }
 
     const keepId = !this.actor.items.has(item.id);
@@ -446,7 +524,6 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? game.items.fromCompendium(item, { clearFolder: true, keepId })
       : item.toObject();
 
-    // Charm slot: displace any existing charm item before adding new one
     if (dropCategory === 'charm') {
       const existing = this.actor.items.contents.find(
         i => i.getFlag(MODULE_ID, 'category') === 'charm'
@@ -458,7 +535,9 @@ export class VellumActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (created && dropCategory && RECLASSIFY_CATEGORIES.has(dropCategory)) {
       await created.setFlag(MODULE_ID, 'category', dropCategory);
     }
-    if (created && currentContainerId) await created.unsetFlag(MODULE_ID, CONTAINER_ID_FLAG);
+    if (created && created.getFlag(MODULE_ID, CONTAINER_ID_FLAG)) {
+      await created.unsetFlag(MODULE_ID, CONTAINER_ID_FLAG);
+    }
     if (created && Number.isFinite(targetSlotNum) && targetSlotNum >= 1) {
       await created.setFlag(MODULE_ID, 'slot', targetSlotNum);
     }

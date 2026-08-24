@@ -96,6 +96,14 @@ Hooks.on('updateItem', async (item) => {
   const { UIManager } = await import('./src/UIManager.js');
   UIManager.refreshForItem(item, item._vellumPreviousContainerId ?? null);
   item._vellumPreviousContainerId = null;
+
+  const actor = item.parent;
+  if (!actor || actor.documentName !== 'Actor') return;
+  for (const app of Object.values(actor.apps ?? {})) {
+    if (app.constructor?.name === 'VellumActorSheet' && app.rendered) {
+      app.render();
+    }
+  }
 });
 
 Hooks.on('deleteItem', async (item) => {

@@ -1,6 +1,6 @@
 # Lisa's Dungeon Vellum
 
-**Version:** 2.0.0
+**Version:** 2.0.2
 **Compatibility:** Foundry VTT v13 – v14
 **System:** System agnostic (Shadowdark / Cairn optimized)
 **Contributor:** Lisa's Dungeon
@@ -32,13 +32,15 @@ everything a player needs on one screen — no tabs, no clutter.
 - **Shield AC** — Armor Class rendered inside an SVG shield icon
 - **Blessing tokens** — Toggleable circles (spent / restored) used as Luck Tokens or similar per-session resources; count is set per-player by the GM
 - **Full stat block** — STR / DEX / CON / INT / WIS / CHA with score, modifier, and rollable dice buttons
-- **Attacks & Abilities** — weapons, spells, and abilities listed for quick rolls (weapons also remain rollable in inventory)
+- **Attacks & Abilities** — the equipped weapon, plus spells and abilities, listed for quick rolls (weapons also remain rollable in inventory)
 - **Background panel** — **Talents**, **Traits**, **Knowledge**, and **Phobia** (always shown, drag-to-reorder item lists)
 - **GP and Charm slot** — Gold with current/max pair and a dedicated single charm item slot
 - **Numbered inventory** — Cairn-style slots `1 … N` where N is based on STR (minimum 10); empty slots stay visible; multi-slot items (chainmail, etc.) span consecutive lines; drop items onto a slot number to place them
-- **Container items** — Shadowdark backpacks/sacks/etc. auto-detect as containers; **double-click** (or pencil) opens a sub-inventory with editable capacity
-- **Notepad items** — **Double-click** a Notepad name to open the note editor; notes auto-save as you type
-- **Image items** — **Double-click** an Image to open a window showing the linked picture (maps, handouts, sketches); choose a file, upload, or paste a URL
+- **Container items** — Shadowdark backpacks/sacks/etc. auto-detect as containers; **click** the name to open a sub-inventory with editable capacity. Drag items out to move them into the character inventory (no duplicate).
+- **Notepad items** — **Click** a Notepad name to open the note editor; notes auto-save as you type
+- **Image items** — **Click** an Image to open a window showing the linked picture (maps, handouts, sketches); choose a file, upload, or paste a URL
+- **Equip** — one weapon, one armor, and one shield at a time; the equipped weapon appears under Attacks & Abilities
+- **Item edit** — click an item or spell name to open the game system's native sheet (right-click → **Vellum Settings** for Vellum type/category)
 - **Dual portrait slots** — Square character portrait (128×128) and Animal Deity portrait, both clickable to browse for an image
 - **Token glow** — Per-actor PIXI glow effect on canvas tokens, toggled from the sheet header or GM Hub
 - **GM Hub** — Scene control button opens a per-actor panel where the GM can set glow color, blur, spread, blessing token color, blessing token count (1 / 2 / 3 per player), and toggle token glow independently for each actor

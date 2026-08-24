@@ -160,7 +160,6 @@
           {{#if charmItem.itemImg}}<img class="vellum-inv-img" src="{{charmItem.itemImg}}" alt="" />{{/if}}
           <span class="vellum-item-name vellum-charm-name">{{charmItem.itemName}}</span>
           <div class="vellum-inv-actions">
-            <button type="button" class="vellum-inv-btn vellum-item-edit" title="Edit">✎</button>
             <button type="button" class="vellum-inv-btn vellum-charm-unequip" title="Remove from Charm slot">✕</button>
           </div>
         </div>
@@ -204,15 +203,16 @@
               {{#if isRollable}}
               <button type="button" class="vellum-inv-btn vellum-item-roll" title="Roll">&#9860;</button>
               {{/if}}
+              {{#if canEquip}}
               <button type="button" class="vellum-inv-btn vellum-item-equip"
                       title="{{#if equipped}}Unequip{{else}}Equip{{/if}}">{{#if equipped}}▼{{else}}▲{{/if}}</button>
-              <button type="button" class="vellum-inv-btn vellum-item-edit" title="Edit">✎</button>
+              {{/if}}
               <button type="button" class="vellum-inv-btn vellum-item-delete" title="Remove">✕</button>
             </div>
           </div>
           {{/each}}
         {{else}}
-          <div class="vellum-attacks-empty">No weapons, spells, or abilities yet.</div>
+          <div class="vellum-attacks-empty">Equip a weapon, or add a spell or ability.</div>
         {{/if}}
       </div>
 
@@ -272,9 +272,10 @@
               {{#if isRollable}}
               <button type="button" class="vellum-inv-btn vellum-item-roll" title="Roll">&#9860;</button>
               {{/if}}
+              {{#if canEquip}}
               <button type="button" class="vellum-inv-btn vellum-item-equip"
                       title="{{#if equipped}}Unequip{{else}}Equip{{/if}}">{{#if equipped}}▼{{else}}▲{{/if}}</button>
-              <button type="button" class="vellum-inv-btn vellum-item-edit" title="Edit">✎</button>
+              {{/if}}
               <button type="button" class="vellum-inv-btn vellum-item-delete" title="Remove">✕</button>
             </div>
           </div>

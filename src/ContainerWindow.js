@@ -223,11 +223,11 @@ export class ContainerWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!item) return;
 
     event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain', JSON.stringify({
-      type: 'Item',
-      uuid: item.uuid,
-      id: item.id
-    }));
+    const dragData = typeof item.toDragData === 'function'
+      ? item.toDragData()
+      : { type: 'Item', uuid: item.uuid };
+    dragData.id = item.id;
+    event.dataTransfer.setData('text/plain', JSON.stringify(dragData));
   }
 
   async _onSlotDragOver(event) {
